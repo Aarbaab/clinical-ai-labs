@@ -1,0 +1,50 @@
+project:
+  type: book
+  output-dir: docs
+  resources:
+    - labs/downloads/*
+    - labs/data/*
+
+execute:
+  enabled: false        # never rerun the notebooks: show the results saved in them
+
+book:
+  title: "Clinical AI Labs"
+  subtitle: "Hands-on labs: from APIs to medical imaging and retrieval-augmented generation"
+  date: today
+  date-format: long
+  site-url: https://Aarbaab.github.io/clinical-ai-labs/
+  repo-url: https://github.com/Aarbaab/clinical-ai-labs
+  repo-actions: [source, issue]
+  search: true
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - setup.qmd
+    - part: "Building and deploying AI with APIs"
+      chapters:
+        - labs/lab1.ipynb
+        - labs/lab2.ipynb
+        - labs/lab3.ipynb
+    - part: "Medical imaging AI"
+      chapters:
+        - labs/lab4.ipynb
+    - part: "Language models"
+      chapters:
+        - labs/lab5.ipynb
+
+number-sections: false
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    toc-title: "On this page"
+    toc-depth: 2
+    code-copy: true
+    code-overflow: scroll
+    highlight-style: github
+    lightbox: true
+    css: styles.css

@@ -1,0 +1,23 @@
+{
+  "index.qmd": {
+    "index.html": "dcf57f72"
+  },
+  "setup.qmd": {
+    "setup.html": "e9e7b27c"
+  },
+  "labs/lab1.ipynb": {
+    "lab1.html": "3f1603e5"
+  },
+  "labs/lab2.ipynb": {
+    "lab2.html": "49adf9c2"
+  },
+  "labs/lab3.ipynb": {
+    "lab3.html": "b38af139"
+  },
+  "labs/lab4.ipynb": {
+    "lab4.html": "51ce9575"
+  },
+  "labs/lab5.ipynb": {
+    "lab5.html": "c0222172"
+  }
+}

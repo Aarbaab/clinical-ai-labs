@@ -1,0 +1,26 @@
+# Welcome {.unnumbered}
+
+These are hands-on labs for a course on AI in medicine. Each lab is a **Jupyter notebook** that takes about **60 minutes**: you run it cell by cell, every line of code is explained, and you build something real that you can open in your web browser.
+
+The labs build on each other, but each one also works **on its own**: it installs its own packages and prepares its own data.
+
+## The labs
+
+| Lab | What you will learn |
+|---|---|
+| [Lab 1: Build your first API with FastAPI](labs/lab1.ipynb) | Endpoints, data checks with Pydantic, errors, response models, and a front-desk web page |
+| [Lab 2: Serve the stroke-risk model with FastAPI](labs/lab2.ipynb) | The professor's published stroke model: the data story, the model, and serving it with an API and web pages |
+| [Lab 3: Advanced FastAPI and AI agents](labs/lab3.ipynb) | Routers, dependencies, async, and an AI agent that uses your API, with guardrails and human confirmation |
+| [Lab 4: Radiology AI with DICOM and MONAI](labs/lab4.ipynb) | DICOM files and privacy, a chest X-ray classifier trained with MONAI, and a radiology viewer |
+| [Lab 5: An AI that cites its sources (RAG)](labs/lab5.ipynb) | Retrieval-augmented generation: chunks, embeddings, retrieval, and answers with citations |
+
+## How to use this website
+
+- **Read** a lab here: you see the explanations, the code and the results of a run, including charts and tables.
+- **Run** it yourself: click **⬇ Download the notebook** at the top of the lab, then follow [Before you start](setup.qmd).
+- Use the **sidebar** to move between labs, **On this page** (right) to jump inside a lab, and **🔍** (top) to search all labs.
+
+::: {.callout-warning}
+## Educational use only
+The clinics, patients and documents in these labs are made up, and nothing here is medical advice. Never type real patient data into the labs: some of them send your messages to an online AI service.
+:::

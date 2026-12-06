@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lab 1: Build your first API with FastAPI – Clinical AI Labs</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../labs/lab2.html" rel="next">
+<link href="../setup.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a1953863e1f72ef3b996ef827f01ca7.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-06f41a695a2b76536fa328f014600321.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-ce843448f8b059113d45733b702d648b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-06f41a695a2b76536fa328f014600321.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../labs/lab1.html">Building and deploying AI with APIs</a></li><li class="breadcrumb-item"><a href="../labs/lab1.html"><span class="chapter-title">Lab 1: Build your first API with FastAPI</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Clinical AI Labs</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Aarbaab/clinical-ai-labs" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Before you start</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Building and deploying AI with APIs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../labs/lab1.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Lab 1: Build your first API with FastAPI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../labs/lab2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 2: Serve the stroke-risk model with FastAPI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../labs/lab3.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 3: Advanced FastAPI and AI agents</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Medical imaging AI</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../labs/lab4.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 4: Radiology AI with DICOM and MONAI</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Language models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../labs/lab5.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Lab 5: An AI that cites its sources (RAG)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#step-2-what-is-an-api" id="toc-step-2-what-is-an-api" class="nav-link active" data-scroll-target="#step-2-what-is-an-api">Step 2: What is an API?</a></li>
+  <li><a href="#step-3-create-your-api-and-start-the-server" id="toc-step-3-create-your-api-and-start-the-server" class="nav-link" data-scroll-target="#step-3-create-your-api-and-start-the-server">Step 3: Create your API and start the server</a></li>
+  <li><a href="#step-4-your-first-endpoint" id="toc-step-4-your-first-endpoint" class="nav-link" data-scroll-target="#step-4-your-first-endpoint">Step 4: Your first endpoint</a></li>
+  <li><a href="#step-5-two-pages-to-use-your-api-the-docs-page-and-the-front-desk" id="toc-step-5-two-pages-to-use-your-api-the-docs-page-and-the-front-desk" class="nav-link" data-scroll-target="#step-5-two-pages-to-use-your-api-the-docs-page-and-the-front-desk">Step 5: Two pages to use your API: the docs page and the front desk</a></li>
+  <li><a href="#step-6-path-parameters-one-patient-at-a-time" id="toc-step-6-path-parameters-one-patient-at-a-time" class="nav-link" data-scroll-target="#step-6-path-parameters-one-patient-at-a-time">Step 6: Path parameters: one patient at a time</a></li>
+  <li><a href="#step-7-clear-errors-with-httpexception" id="toc-step-7-clear-errors-with-httpexception" class="nav-link" data-scroll-target="#step-7-clear-errors-with-httpexception">Step 7: Clear errors with HTTPException</a></li>
+  <li><a href="#step-8-query-parameters-filter-a-list" id="toc-step-8-query-parameters-filter-a-list" class="nav-link" data-scroll-target="#step-8-query-parameters-filter-a-list">Step 8: Query parameters: filter a list</a></li>
+  <li><a href="#step-9-post-and-pydantic-book-an-appointment-and-check-the-data" id="toc-step-9-post-and-pydantic-book-an-appointment-and-check-the-data" class="nav-link" data-scroll-target="#step-9-post-and-pydantic-book-an-appointment-and-check-the-data">Step 9: POST and Pydantic: book an appointment (and check the data!)</a></li>
+  <li><a href="#step-10-response-models-send-back-only-what-is-allowed" id="toc-step-10-response-models-send-back-only-what-is-allowed" class="nav-link" data-scroll-target="#step-10-response-models-send-back-only-what-is-allowed">Step 10: Response models: send back only what is allowed</a></li>
+  <li><a href="#step-11-a-health-check" id="toc-step-11-a-health-check" class="nav-link" data-scroll-target="#step-11-a-health-check">Step 11: A health check</a></li>
+  <li><a href="#step-12-your-turn-build-your-own-endpoint" id="toc-step-12-your-turn-build-your-own-endpoint" class="nav-link" data-scroll-target="#step-12-your-turn-build-your-own-endpoint">Step 12: Your turn, build your own endpoint! ✏️</a></li>
+  <li><a href="#you-built-an-api-cheat-sheet" id="toc-you-built-an-api-cheat-sheet" class="nav-link" data-scroll-target="#you-built-an-api-cheat-sheet">🎉 You built an API! Cheat sheet</a></li>
+  <li><a href="#think-about-it-apis-in-real-healthcare" id="toc-think-about-it-apis-in-real-healthcare" class="nav-link" data-scroll-target="#think-about-it-apis-in-real-healthcare">Think about it: APIs in real healthcare</a></li>
+  <li><a href="#finished-stop-the-server" id="toc-finished-stop-the-server" class="nav-link" data-scroll-target="#finished-stop-the-server">Finished? Stop the server</a></li>
+  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting">Troubleshooting</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/Aarbaab/clinical-ai-labs/blob/main/labs/lab1.ipynb" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Aarbaab/clinical-ai-labs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../labs/lab1.html">Building and deploying AI with APIs</a></li><li class="breadcrumb-item"><a href="../labs/lab1.html"><span class="chapter-title">Lab 1: Build your first API with FastAPI</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">Lab 1: Build your first API with FastAPI</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a class="btn btn-primary btn-sm" href="downloads/Lab1_FastAPI_Basics.ipynb" download="">⬇ Download the notebook (.ipynb)</a> &nbsp;<a class="btn btn-outline-secondary btn-sm" href="https://github.com/Aarbaab/clinical-ai-labs/blob/main/labs/downloads/Lab1_FastAPI_Basics.ipynb">View on GitHub</a></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How to run this lab
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Download the notebook and open it in <strong>VS Code</strong> (Python 3.14 kernel) and run the cells from top to bottom. Run it on <strong>your own computer</strong>: the lab starts a small web server, and its web pages only work there. See <a href="../setup.html">Before you start</a>.</p>
+<p>This page shows the notebook <strong>with the results of a run</strong>, so you can see what to expect. Links like <code>http://127.0.0.1:8000</code> only work while the notebook runs on your computer.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>What you will build
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/lab1_front_desk.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The front desk page (Step 5 onwards): find patients, filter appointments, book."><img src="images/lab1_front_desk.png" class="img-fluid figure-img" alt="The front desk page (Step 5 onwards): find patients, filter appointments, book."></a></p>
+<figcaption>The front desk page (Step 5 onwards): find patients, filter appointments, book.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="c00" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># STEP 1 - Install the three free packages we need (run this cell first, and wait until it finishes)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   fastapi  = the tool that builds the API</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   uvicorn  = the server that runs the API, so a browser (or a program) can reach it</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   requests = lets Python call an API, just like a browser does</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># You may see a red "dependency conflicts" message about OTHER packages (like torchvision or numpy),</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># or "you may need to restart the kernel". Both are safe to ignore: our three packages are installed.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>pip install <span class="op">-</span>q <span class="op">--</span>disable<span class="op">-</span>pip<span class="op">-</span>version<span class="op">-</span>check fastapi uvicorn requests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You just ran <strong>Step 1</strong> (the install).</p>
+<blockquote class="blockquote">
+<p>💬 <strong>Did Step 1 show a red message?</strong> Messages like <em>“pip’s dependency resolver… torchvision requires numpy”</em> are about <strong>other</strong> packages already on this computer, not about this lab. They are safe to ignore. You can check: if Step 3 runs without an error, everything is installed.</p>
+</blockquote>
+<p>Behind almost every app you use, small web servers answer requests from other programs. <strong>Today you build one yourself:</strong> the API of our made-up clinic, the <strong>Maple Learning Clinic</strong>.</p>
+<p>By the end of this lab, your API will be able to:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ask the API…</th>
+<th>…and it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>“Show me patient number 1”</em></td>
+<td>the patient’s name, age and doctor</td>
+</tr>
+<tr class="even">
+<td><em>“Which appointments are on Monday?”</em></td>
+<td>a list of appointments</td>
+</tr>
+<tr class="odd">
+<td><em>“Book an appointment for Maya on Friday”</em></td>
+<td>the new appointment, after checking the data is correct</td>
+</tr>
+<tr class="even">
+<td><em>“Show me patient number 99”</em></td>
+<td>a clear error: <em>patient not found</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What you will learn:</strong> endpoints, GET and POST, path and query parameters, checking data with Pydantic, error codes, and the free documentation page that FastAPI writes for you.</p>
+<p><strong>How to use this notebook</strong> 1. Click a cell and press <strong>Shift + Enter</strong> to run it. 2. Go from top to bottom. Do not skip cells. 3. Read the text above each cell first. In the code, every line has a comment after <code>#</code> that explains it. 4. Look for <strong>✏️ CHANGE ME</strong> (parts that are yours to edit) and <strong>👉 Try it now</strong> (things to do in your browser).</p>
+<blockquote class="blockquote">
+<p>💻 Run this notebook on <strong>your own computer</strong> (Jupyter or VS Code), not in Google Colab: your browser must reach the API on the same computer.</p>
+<p>⚠️ The clinic, the patients and the health card numbers are made up. Never put real patient information in a learning project.</p>
+</blockquote>
+<hr>
+<section id="step-2-what-is-an-api" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-what-is-an-api">Step 2: What is an API?</h2>
+<p>An <strong>API</strong> (Application Programming Interface) is a way for programs to talk to each other. Think of a restaurant:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In a restaurant</th>
+<th>In an API</th>
+<th>In this lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>🧑 You, the customer</td>
+<td>the <strong>client</strong></td>
+<td>your browser, or Python with <code>requests</code></td>
+</tr>
+<tr class="even">
+<td>📋 The menu</td>
+<td>the <strong>documentation</strong></td>
+<td>the <code>/docs</code> page FastAPI makes for you</td>
+</tr>
+<tr class="odd">
+<td>📝 Your order</td>
+<td>the <strong>request</strong></td>
+<td><em>“GET /patients/1”</em></td>
+</tr>
+<tr class="even">
+<td>👩‍🍳 The kitchen</td>
+<td>the <strong>server</strong></td>
+<td>your FastAPI code, run by uvicorn</td>
+</tr>
+<tr class="odd">
+<td>🍝 Your dish</td>
+<td>the <strong>response</strong></td>
+<td>the patient’s details, as JSON</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A request</strong> has: - an <strong>address</strong> (URL). For example, <code>http://127.0.0.1:8000/patients/1?lang=en</code> means:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>http://127.0.0.1</code></td>
+<td>this computer (<em>127.0.0.1</em> always means “me”)</td>
+</tr>
+<tr class="even">
+<td><code>:8000</code></td>
+<td>the door (<strong>port</strong>) the server listens on</td>
+</tr>
+<tr class="odd">
+<td><code>/patients/1</code></td>
+<td>the <strong>path</strong>: what you ask for</td>
+</tr>
+<tr class="even">
+<td><code>?lang=en</code></td>
+<td>extra options, called <strong>query parameters</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>a <strong>method</strong>, which says what you want to do:</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Meaning</th>
+<th>Clinic example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GET</strong></td>
+<td>read something</td>
+<td>show a patient</td>
+</tr>
+<tr class="even">
+<td><strong>POST</strong></td>
+<td>create something</td>
+<td>book an appointment</td>
+</tr>
+<tr class="odd">
+<td><strong>PUT</strong></td>
+<td>change something</td>
+<td>change an appointment</td>
+</tr>
+<tr class="even">
+<td><strong>DELETE</strong></td>
+<td>remove something</td>
+<td>cancel an appointment</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>sometimes <strong>data</strong> (the <em>body</em>), written in <strong>JSON</strong>: <code>{"patient_name": "Maya", "day": "Friday"}</code></li>
+</ul>
+<p><strong>A response</strong> has a <strong>status code</strong> (a number that says how it went) and usually some JSON data:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>200</strong></td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td><strong>201</strong></td>
+<td>Created (something new was made)</td>
+</tr>
+<tr class="odd">
+<td><strong>404</strong></td>
+<td>Not found</td>
+</tr>
+<tr class="even">
+<td><strong>422</strong></td>
+<td>The data you sent is not valid</td>
+</tr>
+<tr class="odd">
+<td><strong>500</strong></td>
+<td>The server crashed (a bug in the code)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="step-3-create-your-api-and-start-the-server" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-create-your-api-and-start-the-server">Step 3: Create your API and start the server</h2>
+<p>Two things happen in the next cell: 1. <code>app = FastAPI(...)</code> creates your API. It is empty for now. 2. <strong>uvicorn</strong>, the server, starts in the background, so your browser can reach the API. It listens only on this computer (<code>127.0.0.1</code>), so nobody else can open it.</p>
+<p>The cell also has a little extra code so you can <strong>run cells again safely</strong>: when you change an endpoint and run its cell again, the new version replaces the old one. You do not need to understand that part.</p>
+<div id="c04" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json                                    <span class="co"># turns Python data into nicely printed text</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> socket                                  <span class="co"># checks whether a door (port) on this computer is free</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> threading                               <span class="co"># runs the server in the background, so the notebook stays usable</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time                                    <span class="co"># lets us wait a moment</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests                                <span class="co"># lets Python call an API</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> uvicorn                                 <span class="co"># the server that runs the API</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> FastAPI                    <span class="co"># the tool that builds the API</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.routing <span class="im">import</span> APIRoute           <span class="co"># what FastAPI calls one endpoint</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> HTML, display      <span class="co"># shows clickable links in the notebook</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"app"</span> <span class="kw">not</span> <span class="kw">in</span> <span class="bu">globals</span>():                     <span class="co"># only the first time you run this cell (running it again keeps your API)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    app <span class="op">=</span> FastAPI(                             <span class="co"># create the API, with...</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        title<span class="op">=</span><span class="st">"Maple Learning Clinic API"</span>,     <span class="co"># ...a name, shown on the docs page</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        description<span class="op">=</span><span class="st">"Lab 1: my first API. The clinic and the patients are made up."</span>,   <span class="co"># ...a short description</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        version<span class="op">=</span><span class="st">"1.0"</span>,                         <span class="co"># ...and a version number</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    )                                          <span class="co"># the API is created (empty for now)</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    add_endpoint <span class="op">=</span> app.router.add_api_route    <span class="co"># keep FastAPI's own function that adds an endpoint</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> add_or_replace_endpoint(path, endpoint, <span class="op">**</span>options):   <span class="co"># our own version of that function</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""If you run a cell again, replace the old endpoint instead of keeping both."""</span>   <span class="co"># what it does</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        methods <span class="op">=</span> <span class="bu">set</span>(options.get(<span class="st">"methods"</span>) <span class="kw">or</span> [<span class="st">"GET"</span>])       <span class="co"># the method of the new endpoint, like GET or POST</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        app.router.routes <span class="op">=</span> [route <span class="cf">for</span> route <span class="kw">in</span> app.router.routes   <span class="co"># keep every endpoint...</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                             <span class="cf">if</span> <span class="kw">not</span> (<span class="bu">isinstance</span>(route, APIRoute)    <span class="co"># ...except an endpoint...</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>                                     <span class="kw">and</span> route.path <span class="op">==</span> path         <span class="co"># ...with the same address...</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                                     <span class="kw">and</span> route.methods <span class="op">&amp;</span> methods)]  <span class="co"># ...and the same method</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        add_endpoint(path, endpoint, <span class="op">**</span>options)                     <span class="co"># then add the new endpoint</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    app.router.add_api_route <span class="op">=</span> add_or_replace_endpoint   <span class="co"># from now on, FastAPI uses our version</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> fresh_docs():                          <span class="co"># builds the description of the API used by the docs page</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Always describe the newest endpoints on the docs page."""</span>   <span class="co"># what it does</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>        app.openapi_schema <span class="op">=</span> <span class="va">None</span>              <span class="co"># forget the old description...</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> FastAPI.openapi(app)            <span class="co"># ...and build a new one from your current endpoints</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    app.openapi <span class="op">=</span> fresh_docs                   <span class="co"># the docs page now always shows your newest endpoints</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> port_is_free(port):                        <span class="co"># checks one door on this computer</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""True if nothing on this computer is using this port."""</span>   <span class="co"># what it does</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> socket.socket() <span class="im">as</span> test:              <span class="co"># make a test connection...</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> test.connect_ex((<span class="st">"127.0.0.1"</span>, port)) <span class="op">!=</span> <span class="dv">0</span>   <span class="co"># ...if nobody answers at this door, it is free</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"server"</span> <span class="kw">not</span> <span class="kw">in</span> <span class="bu">globals</span>():                  <span class="co"># start the server only once</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>    port <span class="op">=</span> <span class="bu">next</span>(p <span class="cf">for</span> p <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8000</span>, <span class="dv">8020</span>) <span class="cf">if</span> port_is_free(p))   <span class="co"># the first free door from 8000 to 8019</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    config <span class="op">=</span> uvicorn.Config(app, host<span class="op">=</span><span class="st">"127.0.0.1"</span>, port<span class="op">=</span>port, log_level<span class="op">=</span><span class="st">"warning"</span>)   <span class="co"># 127.0.0.1 = only this computer</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    server <span class="op">=</span> uvicorn.Server(config)            <span class="co"># the server, ready to start</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    threading.Thread(target<span class="op">=</span>server.run, daemon<span class="op">=</span><span class="va">True</span>).start()   <span class="co"># start it in the background</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">50</span>):                        <span class="co"># wait up to 5 seconds...</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> server.started:                     <span class="co"># ...until the server says it is running</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span>                              <span class="co"># it runs: stop waiting</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>        time.sleep(<span class="fl">0.1</span>)                        <span class="co"># not yet: wait a tenth of a second</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>BASE_URL <span class="op">=</span> <span class="ss">f"http://127.0.0.1:</span><span class="sc">{</span>server<span class="sc">.</span>config<span class="sc">.</span>port<span class="sc">}</span><span class="ss">"</span>   <span class="co"># the address of your API</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"✅ Your API is running at"</span>, BASE_URL)            <span class="co"># show the address</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="ss">f'Open it in your browser: &lt;a href="</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">" target="_blank"&gt;</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">&lt;/a&gt;'</span>))   <span class="co"># a clickable link</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>✅ Your API is running at http://127.0.0.1:8000</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+Open it in your browser: <a href="http://127.0.0.1:8000" target="_blank">http://127.0.0.1:8000</a>
+</div>
+</div>
+<section id="try-it-now" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now">👉 Try it now</h3>
+<p>Click the link above. Your browser shows:</p>
+<pre><code>{"detail":"Not Found"}</code></pre>
+<p>That is a <strong>404</strong>. The server is running, but your API has <strong>no endpoints yet</strong>, so it has nothing to answer. Keep that browser tab open: you will refresh it in the next step.</p>
+<hr>
+</section>
+</section>
+<section id="step-4-your-first-endpoint" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-your-first-endpoint">Step 4: Your first endpoint</h2>
+<p>An <strong>endpoint</strong> is one address of your API, together with the code that answers it. In FastAPI you write it like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/"</span>)        <span class="co"># "When someone sends GET to the address /, ...</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> home():          <span class="co">#  ...run this function,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {...}     <span class="co">#  and send back what it returns."</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The line starting with <code>@</code> is called a <strong>decorator</strong>. It connects an address to a function. Your function returns a normal Python dictionary, and FastAPI turns it into <strong>JSON</strong> for you.</p>
+<div id="c07" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ CHANGE ME: change the welcome message, run this cell again, and refresh your browser</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/"</span>)                                  <span class="co"># GET requests to the address "/" (the home page) run the function below</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> home():                                    <span class="co"># the function's name (it also appears on the docs page)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Welcome message of the clinic API."""</span>   <span class="co"># this text appears on the docs page too</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"message"</span>: <span class="st">"Welcome to the Maple Learning Clinic API!"</span>}   <span class="co"># a Python dict: FastAPI sends it as JSON</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show(response):                            <span class="co"># a small helper that prints what the API answered</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Print the status code and the data of a response."""</span>   <span class="co"># what it does</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Status code:"</span>, response.status_code)               <span class="co"># 200 = OK, 404 = not found, ...</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:                                       <span class="co"># most answers are JSON...</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(json.dumps(response.json(), indent<span class="op">=</span><span class="dv">2</span>))           <span class="co"># ...so print them nicely</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">ValueError</span>:                         <span class="co"># ...but some are plain text</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(response.text)                   <span class="co"># print the text as it is</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>()                                    <span class="co"># an empty line, to separate the answers</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/"</span>))            <span class="co"># call your API from Python, exactly like a browser does</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+{
+  "message": "Welcome to the Maple Learning Clinic API!"
+}
+</code></pre>
+</div>
+</div>
+<section id="try-it-now-1" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-1">👉 Try it now</h3>
+<p><strong>Refresh</strong> the browser tab from Step 3. You now see your welcome message instead of <em>Not Found</em>.</p>
+<p>You just called your API in two ways: - with the <strong>browser</strong> (it sends a GET request when you open an address), and - with <strong>Python</strong> (<code>requests.get(...)</code>). This is how <em>programs</em> talk to each other. In Lab 3, an AI agent will call your API like this!</p>
+<hr>
+</section>
+</section>
+<section id="step-5-two-pages-to-use-your-api-the-docs-page-and-the-front-desk" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-two-pages-to-use-your-api-the-docs-page-and-the-front-desk">Step 5: Two pages to use your API: the docs page and the front desk</h2>
+<p>An API has two kinds of users:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Who</th>
+<th>What they use</th>
+<th>In this lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>👩‍💻 <strong>Developers</strong> (who build apps)</td>
+<td>a page that lists every endpoint and lets them test it</td>
+<td>the <strong>docs page</strong>, written by FastAPI for you</td>
+</tr>
+<tr class="even">
+<td>🧑‍⚕️ <strong>Clinic staff</strong> (who never see code)</td>
+<td>an <strong>app</strong> with forms and buttons, which calls the API behind the scenes</td>
+<td>the <strong>front desk</strong> page, which you add now</td>
+</tr>
+</tbody>
+</table>
+<section id="the-docs-page" class="level3">
+<h3 class="anchored" data-anchor-id="the-docs-page">📖 The docs page</h3>
+<p>FastAPI reads your code and <strong>writes the documentation for you</strong>: the “menu” of your API. Every endpoint you add appears there automatically.</p>
+<div id="c10" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="ss">f'Docs page: &lt;a href="</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">/docs" target="_blank"&gt;</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">/docs&lt;/a&gt;'</span>))   <span class="co"># a clickable link to the docs page</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+Docs page: <a href="http://127.0.0.1:8000/docs" target="_blank">http://127.0.0.1:8000/docs</a>
+</div>
+</div>
+</section>
+<section id="try-it-now-2" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-2">👉 Try it now</h3>
+<ol type="1">
+<li>Open the docs page.</li>
+<li>Click <strong>GET /</strong> (your endpoint). Notice the text <em>“Welcome message of the clinic API.”</em>: it comes from the line under <code>def home():</code>.</li>
+<li>Click <strong>Try it out</strong>, then <strong>Execute</strong>.</li>
+<li>Look at the result: the <strong>Request URL</strong>, the <strong>Code</strong> (200) and the <strong>Response body</strong>.</li>
+</ol>
+</section>
+<section id="the-front-desk-page" class="level3">
+<h3 class="anchored" data-anchor-id="the-front-desk-page">🏥 The front desk page</h3>
+<p>Now the page for clinic staff. The next cell writes it as a file, <code>front_desk.html</code>. It has three parts: <strong>find a patient</strong>, <strong>appointments</strong> and <strong>book an appointment</strong>. Each part calls your API, so each one only works once you have built its endpoint (the page tells you which step).</p>
+<p>You do not need to understand the page’s code (HTML and JavaScript), but every line has a comment if you are curious.</p>
+<div id="c12" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the web page’s code (135 lines, every line commented)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">%%</span>writefile front_desk.html</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;!</span>doctype html<span class="op">&gt;</span>                                                     <span class="op">&lt;!--</span> a web page <span class="op">--&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>html lang<span class="op">=</span><span class="st">"en"</span><span class="op">&gt;</span>                                                    <span class="op">&lt;!--</span> <span class="kw">in</span> English <span class="op">--&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>head<span class="op">&gt;</span>                                                              <span class="op">&lt;!--</span> the page<span class="st">'s settings --&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="er">&lt;meta charset="utf-8"&gt;                                              &lt;!-- allow every character, like emojis --&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>title<span class="op">&gt;</span>Front desk · Maple Learning Clinic<span class="op">&lt;/</span>title<span class="op">&gt;</span>                    <span class="op">&lt;!--</span> the browser tab<span class="st">'s title --&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="er">&lt;style&gt;                                                             /* the look of the page */</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  body { font<span class="op">-</span>family: Arial, sans<span class="op">-</span>serif<span class="op">;</span> margin: <span class="dv">0</span><span class="op">;</span> background: <span class="co">#f4f7fb; color: #16324f; }   /* colours and font */</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  header { background: <span class="co">#1b64be; color: white; padding: 14px 24px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }   /* the blue top bar */</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#badge { font-size: 14px; padding: 5px 12px; border-radius: 20px; background: #ffffff33; }   /* the status label (top right) */</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  main { display: grid<span class="op">;</span> grid<span class="op">-</span>template<span class="op">-</span>columns: <span class="dv">1</span><span class="er">fr</span> <span class="dv">1</span><span class="er">fr</span><span class="op">;</span> gap: <span class="dv">20</span><span class="er">px</span><span class="op">;</span> padding: <span class="dv">20</span><span class="er">px</span><span class="op">;</span> }   <span class="op">/*</span> two columns of cards <span class="op">*/</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  section { background: white<span class="op">;</span> border<span class="op">-</span>radius: <span class="dv">12</span><span class="er">px</span><span class="op">;</span> padding: <span class="dv">16</span><span class="er">px</span> <span class="dv">18</span><span class="er">px</span><span class="op">;</span> box<span class="op">-</span>shadow: <span class="dv">0</span> <span class="dv">1</span><span class="er">px</span> <span class="dv">4</span><span class="er">px</span> <span class="co">#0002; }   /* the white cards */</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  h3 { margin: <span class="dv">0</span> <span class="dv">0</span> <span class="dv">10</span><span class="er">px</span><span class="op">;</span> font<span class="op">-</span>size: <span class="dv">17</span><span class="er">px</span><span class="op">;</span> }                         <span class="op">/*</span> card titles <span class="op">*/</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  h3 small { color: <span class="co">#6b7c93; font-weight: normal; }                 /* "Step 6" next to a title */</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  label { display: inline<span class="op">-</span>block<span class="op">;</span> margin: <span class="dv">4</span><span class="er">px</span> <span class="dv">10</span><span class="er">px</span> <span class="dv">4</span><span class="er">px</span> <span class="dv">0</span><span class="op">;</span> font<span class="op">-</span>size: <span class="dv">14</span><span class="er">px</span><span class="op">;</span> }   <span class="op">/*</span> a field <span class="kw">and</span> its name <span class="op">*/</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="bu">input</span>, select { padding: <span class="dv">5</span><span class="er">px</span><span class="op">;</span> font<span class="op">-</span>size: <span class="dv">14</span><span class="er">px</span><span class="op">;</span> width: <span class="dv">120</span><span class="er">px</span><span class="op">;</span> }   <span class="op">/*</span> the <span class="bu">input</span> boxes <span class="op">*/</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  button { padding: <span class="dv">7</span><span class="er">px</span> <span class="dv">14</span><span class="er">px</span><span class="op">;</span> border: <span class="dv">0</span><span class="op">;</span> border<span class="op">-</span>radius: <span class="dv">8</span><span class="er">px</span><span class="op">;</span> background: <span class="co">#1b64be; color: white; font-size: 14px; cursor: pointer; }   /* the buttons */</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  table { border<span class="op">-</span>collapse: collapse<span class="op">;</span> width: <span class="dv">100</span><span class="op">%;</span> margin<span class="op">-</span>top: <span class="dv">10</span><span class="er">px</span><span class="op">;</span> font<span class="op">-</span>size: <span class="dv">14</span><span class="er">px</span><span class="op">;</span> }   <span class="op">/*</span> tables <span class="op">*/</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  td, th { border<span class="op">-</span>bottom: <span class="dv">1</span><span class="er">px</span> solid <span class="co">#e3e9f1; padding: 6px; text-align: left; }   /* table cells */</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  tr.private td { background: <span class="co">#fde7d9; color: #a4430d; font-weight: bold; }   /* a private field, in orange */</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  .error { background: <span class="co">#fde2e2; color: #9b1c1c; padding: 10px 14px; border-radius: 8px; margin-top: 10px; }   /* a red message */</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  .success { background: <span class="co">#dff3e4; color: #1d6b34; padding: 10px 14px; border-radius: 8px; margin-top: 10px; }   /* a green message */</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  .wide { grid<span class="op">-</span>column: span <span class="dv">2</span><span class="op">;</span> }                                    <span class="op">/*</span> a card <span class="im">as</span> wide <span class="im">as</span> both columns <span class="op">*/</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  pre { background: <span class="co">#0f2238; color: #d7e3f4; padding: 10px; border-radius: 8px; font-size: 12px; max-height: 260px; overflow: auto; margin: 0; }   /* the raw answer */</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>style<span class="op">&gt;</span>                                                            <span class="op">&lt;!--</span> end of the look <span class="op">--&gt;</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>head<span class="op">&gt;</span>                                                             <span class="op">&lt;!--</span> end of the settings <span class="op">--&gt;</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>body<span class="op">&gt;</span>                                                              <span class="op">&lt;!--</span> what you see <span class="op">--&gt;</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>header<span class="op">&gt;</span>🏥 Maple Learning Clinic · Front desk <span class="op">&lt;</span>span <span class="bu">id</span><span class="op">=</span><span class="st">"badge"</span><span class="op">&gt;</span>● checking…<span class="op">&lt;/</span>span<span class="op">&gt;&lt;/</span>header<span class="op">&gt;</span>   <span class="op">&lt;!--</span> the top bar <span class="kw">and</span> the status label <span class="op">--&gt;</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>main<span class="op">&gt;</span>                                                              <span class="op">&lt;!--</span> the cards <span class="op">--&gt;</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;</span>section<span class="op">&gt;</span>                                                         <span class="op">&lt;!--</span> card <span class="dv">1</span>: find a patient <span class="op">--&gt;</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>h3<span class="op">&gt;</span>🔎 Find a patient <span class="op">&lt;</span>small<span class="op">&gt;</span>· Steps <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">10</span><span class="op">&lt;/</span>small<span class="op">&gt;&lt;/</span>h3<span class="op">&gt;</span>      <span class="op">&lt;!--</span> card title <span class="op">--&gt;</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Patient number <span class="op">&lt;</span><span class="bu">input</span> <span class="bu">id</span><span class="op">=</span><span class="st">"pid"</span> value<span class="op">=</span><span class="st">"1"</span><span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>        <span class="op">&lt;!--</span> the patient number (<span class="cf">try</span> <span class="dv">1</span>, <span class="dv">99</span>, <span class="kw">or</span> abc) <span class="op">--&gt;</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>button onclick<span class="op">=</span><span class="st">"findPatient()"</span><span class="op">&gt;</span>Find<span class="op">&lt;/</span>button<span class="op">&gt;</span>                   <span class="op">&lt;!--</span> calls GET <span class="op">/</span>patients<span class="op">/</span>{number} <span class="op">--&gt;</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>div <span class="bu">id</span><span class="op">=</span><span class="st">"patient"</span><span class="op">&gt;&lt;/</span>div<span class="op">&gt;</span>                                        <span class="op">&lt;!--</span> the patient (<span class="kw">or</span> a message) goes here <span class="op">--&gt;</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;/</span>section<span class="op">&gt;</span>                                                        <span class="op">&lt;!--</span> end of card <span class="dv">1</span> <span class="op">--&gt;</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;</span>section<span class="op">&gt;</span>                                                         <span class="op">&lt;!--</span> card <span class="dv">2</span>: book an appointment <span class="op">--&gt;</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>h3<span class="op">&gt;</span>📝 Book an appointment <span class="op">&lt;</span>small<span class="op">&gt;</span>· Step <span class="dv">9</span><span class="op">&lt;/</span>small<span class="op">&gt;&lt;/</span>h3<span class="op">&gt;</span>         <span class="op">&lt;!--</span> card title <span class="op">--&gt;</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Name <span class="op">&lt;</span><span class="bu">input</span> <span class="bu">id</span><span class="op">=</span><span class="st">"name"</span> value<span class="op">=</span><span class="st">"Maya Roy"</span><span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>          <span class="op">&lt;!--</span> the patient<span class="st">'s name --&gt;</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="er">    &lt;label&gt;Age &lt;input id="age" type="number" value="29"&gt;&lt;/label&gt;    &lt;!-- the age --&gt;</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Day <span class="op">&lt;</span>select <span class="bu">id</span><span class="op">=</span><span class="st">"day"</span><span class="op">&gt;</span>                                    <span class="op">&lt;!--</span> the day (weekend days too, to test the rules) <span class="op">--&gt;</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>      <span class="op">&lt;</span>option<span class="op">&gt;</span>Monday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Tuesday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Wednesday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Thursday<span class="op">&lt;/</span>option<span class="op">&gt;</span>   <span class="op">&lt;!--</span> weekdays... <span class="op">--&gt;</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>      <span class="op">&lt;</span>option selected<span class="op">&gt;</span>Friday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Saturday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Sunday<span class="op">&lt;/</span>option<span class="op">&gt;</span>   <span class="op">&lt;!--</span> ...<span class="kw">and</span> the weekend <span class="op">--&gt;</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;/</span>select<span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>                                               <span class="op">&lt;!--</span> end of the days <span class="op">--&gt;</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Doctor <span class="op">&lt;</span><span class="bu">input</span> <span class="bu">id</span><span class="op">=</span><span class="st">"doctor"</span> placeholder<span class="op">=</span><span class="st">"(Dr. Patel)"</span><span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>   <span class="op">&lt;!--</span> optional: Dr. Patel <span class="cf">if</span> empty <span class="op">--&gt;</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Reason <span class="op">&lt;</span><span class="bu">input</span> <span class="bu">id</span><span class="op">=</span><span class="st">"reason"</span> value<span class="op">=</span><span class="st">"Flu shot"</span><span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>      <span class="op">&lt;!--</span> optional <span class="op">--&gt;</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>button onclick<span class="op">=</span><span class="st">"book()"</span><span class="op">&gt;</span>Book<span class="op">&lt;/</span>button<span class="op">&gt;</span>                          <span class="op">&lt;!--</span> calls POST <span class="op">/</span>appointments <span class="op">--&gt;</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>div <span class="bu">id</span><span class="op">=</span><span class="st">"booking"</span><span class="op">&gt;&lt;/</span>div<span class="op">&gt;</span>                                        <span class="op">&lt;!--</span> the result goes here <span class="op">--&gt;</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;/</span>section<span class="op">&gt;</span>                                                        <span class="op">&lt;!--</span> end of card <span class="dv">2</span> <span class="op">--&gt;</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;</span>section <span class="kw">class</span><span class="op">=</span><span class="st">"wide"</span><span class="op">&gt;</span>                                            <span class="op">&lt;!--</span> card <span class="dv">3</span>: the appointments <span class="op">--&gt;</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>h3<span class="op">&gt;</span>📅 Appointments <span class="op">&lt;</span>small<span class="op">&gt;</span>· Step <span class="dv">8</span><span class="op">&lt;/</span>small<span class="op">&gt;&lt;/</span>h3<span class="op">&gt;</span>                <span class="op">&lt;!--</span> card title <span class="op">--&gt;</span></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Day <span class="op">&lt;</span>select <span class="bu">id</span><span class="op">=</span><span class="st">"filterDay"</span><span class="op">&gt;&lt;</span>option value<span class="op">=</span><span class="st">""</span><span class="op">&gt;</span>(<span class="bu">all</span>)<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Monday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Tuesday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Wednesday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Thursday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;</span>option<span class="op">&gt;</span>Friday<span class="op">&lt;/</span>option<span class="op">&gt;&lt;/</span>select<span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>   <span class="op">&lt;!--</span> <span class="bu">filter</span>: a day <span class="op">--&gt;</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>label<span class="op">&gt;</span>Doctor <span class="op">&lt;</span><span class="bu">input</span> <span class="bu">id</span><span class="op">=</span><span class="st">"filterDoctor"</span> placeholder<span class="op">=</span><span class="st">"(all)"</span><span class="op">&gt;&lt;/</span>label<span class="op">&gt;</span>   <span class="op">&lt;!--</span> <span class="bu">filter</span>: a doctor <span class="op">--&gt;</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>button onclick<span class="op">=</span><span class="st">"loadAppointments()"</span><span class="op">&gt;</span>Show<span class="op">&lt;/</span>button<span class="op">&gt;</span>              <span class="op">&lt;!--</span> calls GET <span class="op">/</span>appointments?day<span class="op">=</span>...<span class="op">&amp;</span>doctor<span class="op">=</span>... <span class="op">--&gt;</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>div <span class="bu">id</span><span class="op">=</span><span class="st">"appointments"</span><span class="op">&gt;&lt;/</span>div<span class="op">&gt;</span>                                   <span class="op">&lt;!--</span> the table goes here <span class="op">--&gt;</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;/</span>section<span class="op">&gt;</span>                                                        <span class="op">&lt;!--</span> end of card <span class="dv">3</span> <span class="op">--&gt;</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;</span>section <span class="kw">class</span><span class="op">=</span><span class="st">"wide"</span><span class="op">&gt;</span>                                            <span class="op">&lt;!--</span> card <span class="dv">4</span>: what really happened <span class="op">--&gt;</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    <span class="op">&lt;</span>h3<span class="op">&gt;</span>🔧 Behind the scenes: the last request, <span class="kw">and</span> the API<span class="st">'s raw answer&lt;/h3&gt;   &lt;!-- card title --&gt;</span></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a><span class="er">    &lt;pre id="raw"&gt;Click a button above.&lt;/pre&gt;                       &lt;!-- the raw request and answer go here --&gt;</span></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>  <span class="op">&lt;/</span>section<span class="op">&gt;</span>                                                        <span class="op">&lt;!--</span> end of card <span class="dv">4</span> <span class="op">--&gt;</span></span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>main<span class="op">&gt;</span>                                                             <span class="op">&lt;!--</span> end of the cards <span class="op">--&gt;</span></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>script<span class="op">&gt;</span>                                                            <span class="op">//</span> the page<span class="st">'s program (JavaScript)</span></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a><span class="er">const $ = id =&gt; document.getElementById</span>(<span class="bu">id</span>)<span class="op">;</span>                         <span class="op">//</span> a short way to find something on the page</span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> function call(method, url, body) {                            <span class="op">//</span> send one request to the API</span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>  let response<span class="op">;</span>                                                     <span class="op">//</span> the API<span class="st">'s answer</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a><span class="er">  try {                                                             // try to reach the API...</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>    response <span class="op">=</span> <span class="cf">await</span> fetch(url, {method, headers: {<span class="st">"Content-Type"</span>: <span class="st">"application/json"</span>},   <span class="op">//</span> ...<span class="cf">with</span> this method...</span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>                                 body: body ? JSON.stringify(body) : undefined})<span class="op">;</span>   <span class="op">//</span> ...<span class="kw">and</span> this data (<span class="cf">for</span> POST)</span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>  } catch {                                                         <span class="op">//</span> the API did <span class="kw">not</span> answer at <span class="bu">all</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {problem: <span class="st">"Cannot reach the API. Is the server running? (Step 3)"</span>}<span class="op">;</span>   <span class="op">//</span> say so</span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a>  }                                                                 <span class="op">//</span> end of <span class="cf">try</span></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>  const text <span class="op">=</span> <span class="cf">await</span> response.text()<span class="op">;</span>                               <span class="op">//</span> the answer, <span class="im">as</span> text</span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>  let data<span class="op">;</span>                                                         <span class="op">//</span> the answer, <span class="im">as</span> data</span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> { data <span class="op">=</span> JSON.parse(text)<span class="op">;</span> } catch { data <span class="op">=</span> text<span class="op">;</span> }           <span class="op">//</span> JSON <span class="cf">if</span> possible, plain text <span class="cf">if</span> <span class="kw">not</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>  $(<span class="st">"raw"</span>).textContent <span class="op">=</span> `${method} ${url}\n→ status ${response.status}\n\n` <span class="op">+</span>   <span class="op">//</span> show the request <span class="kw">and</span> the status...</span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>    (typeof data <span class="op">===</span> <span class="st">"string"</span> ? data : JSON.stringify(data, null, <span class="dv">2</span>))<span class="op">;</span>   <span class="op">//</span> ...<span class="kw">and</span> the raw answer</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {status: response.status, data}<span class="op">;</span>                           <span class="op">//</span> give the answer back</span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of call</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>function explain(answer, step) {                                    <span class="op">//</span> turn a failed answer into plain words</span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.problem) <span class="cf">return</span> answer.problem<span class="op">;</span>                        <span class="op">//</span> no answer at <span class="bu">all</span></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">===</span> <span class="dv">405</span> <span class="op">||</span> (answer.status <span class="op">===</span> <span class="dv">404</span> <span class="op">&amp;&amp;</span> answer.data.detail <span class="op">===</span> <span class="st">"Not Found"</span>))   <span class="op">//</span> no such endpoint (yet)...</span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> `This endpoint does <span class="kw">not</span> exist yet: you build it <span class="kw">in</span> <span class="op">&lt;</span>b<span class="op">&gt;</span>Step ${step}<span class="op">&lt;/</span>b<span class="op">&gt;</span>.`<span class="op">;</span>   <span class="op">//</span> ...say which step builds it</span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">===</span> <span class="dv">404</span>) <span class="cf">return</span> answer.data.detail<span class="op">;</span>             <span class="op">//</span> a clear <span class="dv">404</span> written by you (Step <span class="dv">7</span>)</span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">===</span> <span class="dv">422</span>)                                        <span class="op">//</span> the data broke a rule:</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">"The API refused the data:&lt;ul&gt;"</span> <span class="op">+</span> answer.data.detail.<span class="bu">map</span>(e <span class="op">=&gt;</span> `<span class="op">&lt;</span>li<span class="op">&gt;&lt;</span>b<span class="op">&gt;</span>${e.loc.<span class="bu">slice</span>(<span class="dv">1</span>).join(<span class="st">"."</span>)}<span class="op">&lt;/</span>b<span class="op">&gt;</span>: ${e.msg}<span class="op">&lt;/</span>li<span class="op">&gt;</span>`).join(<span class="st">""</span>) <span class="op">+</span> <span class="st">"&lt;/ul&gt;"</span><span class="op">;</span>   <span class="op">//</span> <span class="bu">list</span> each mistake</span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">===</span> <span class="dv">500</span>) <span class="cf">return</span> <span class="st">"💥 The server &lt;b&gt;crashed&lt;/b&gt; (500). Look at the red error message in the notebook."</span><span class="op">;</span>   <span class="op">//</span> a bug</span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> `Error ${answer.status}`<span class="op">;</span>                                  <span class="op">//</span> anything <span class="cf">else</span></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of explain</span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> function findPatient() {                                      <span class="op">//</span> the <span class="st">"Find"</span> button</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>  const answer <span class="op">=</span> <span class="cf">await</span> call(<span class="st">"GET"</span>, <span class="st">"/patients/"</span> <span class="op">+</span> encodeURIComponent($(<span class="st">"pid"</span>).value.trim()))<span class="op">;</span>   <span class="op">//</span> GET <span class="op">/</span>patients<span class="op">/</span>{number}</span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">!==</span> <span class="dv">200</span>) <span class="cf">return</span> $(<span class="st">"patient"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>div <span class="kw">class</span><span class="op">=</span><span class="st">"error"</span><span class="op">&gt;</span>${explain(answer, <span class="dv">6</span>)}<span class="op">&lt;/</span>div<span class="op">&gt;</span>`<span class="op">;</span>   <span class="op">//</span> a problem</span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a>  const rows <span class="op">=</span> Object.entries(answer.data).<span class="bu">map</span>(([field, value]) <span class="op">=&gt;</span>  <span class="op">//</span> one table row per field:</span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>    `<span class="op">&lt;</span>tr <span class="kw">class</span><span class="op">=</span><span class="st">"${field === "</span>health_card<span class="st">" ? "</span>private<span class="st">" : ""}"</span><span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${field}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${value}${field <span class="op">===</span> <span class="st">"health_card"</span> ? <span class="st">" 🔓 private! (fixed in Step 10)"</span> : <span class="st">""</span>}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;/</span>tr<span class="op">&gt;</span>`).join(<span class="st">""</span>)<span class="op">;</span>   <span class="op">//</span> private fields <span class="kw">in</span> orange</span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a>  $(<span class="st">"patient"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>table<span class="op">&gt;</span>${rows}<span class="op">&lt;/</span>table<span class="op">&gt;</span>`<span class="op">;</span>                <span class="op">//</span> show the patient</span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of findPatient</span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> function loadAppointments() {                                 <span class="op">//</span> the <span class="st">"Show"</span> button</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>  const filters <span class="op">=</span> new URLSearchParams()<span class="op">;</span>                            <span class="op">//</span> the <span class="st">"?day=...&amp;doctor=..."</span> part</span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> ($(<span class="st">"filterDay"</span>).value) filters.<span class="bu">set</span>(<span class="st">"day"</span>, $(<span class="st">"filterDay"</span>).value)<span class="op">;</span>   <span class="op">//</span> add the day, <span class="cf">if</span> one <span class="kw">is</span> chosen</span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> ($(<span class="st">"filterDoctor"</span>).value.trim()) filters.<span class="bu">set</span>(<span class="st">"doctor"</span>, $(<span class="st">"filterDoctor"</span>).value.trim())<span class="op">;</span>   <span class="op">//</span> add the doctor, <span class="cf">if</span> one <span class="kw">is</span> typed</span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a>  const answer <span class="op">=</span> <span class="cf">await</span> call(<span class="st">"GET"</span>, <span class="st">"/appointments"</span> <span class="op">+</span> (filters.toString() ? <span class="st">"?"</span> <span class="op">+</span> filters : <span class="st">""</span>))<span class="op">;</span>   <span class="op">//</span> GET <span class="op">/</span>appointments?...</span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">!==</span> <span class="dv">200</span>) <span class="cf">return</span> $(<span class="st">"appointments"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>div <span class="kw">class</span><span class="op">=</span><span class="st">"error"</span><span class="op">&gt;</span>${explain(answer, <span class="dv">8</span>)}<span class="op">&lt;/</span>div<span class="op">&gt;</span>`<span class="op">;</span>   <span class="op">//</span> a problem</span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.data.length <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> $(<span class="st">"appointments"</span>).innerHTML <span class="op">=</span> <span class="st">"&lt;p&gt;No appointments match (the API sent an empty list: &lt;code&gt;[]&lt;/code&gt;).&lt;/p&gt;"</span><span class="op">;</span>   <span class="op">//</span> none</span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a>  const rows <span class="op">=</span> answer.data.<span class="bu">map</span>(a <span class="op">=&gt;</span> `<span class="op">&lt;</span>tr<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.<span class="bu">id</span>}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.patient_name}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.age ?? <span class="st">""</span>}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.day}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.doctor}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;</span>td<span class="op">&gt;</span>${a.reason}<span class="op">&lt;/</span>td<span class="op">&gt;&lt;/</span>tr<span class="op">&gt;</span>`).join(<span class="st">""</span>)<span class="op">;</span>   <span class="op">//</span> one row per appointment</span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>  $(<span class="st">"appointments"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>table<span class="op">&gt;&lt;</span>tr<span class="op">&gt;&lt;</span>th<span class="op">&gt;</span><span class="co">#&lt;/th&gt;&lt;th&gt;Patient&lt;/th&gt;&lt;th&gt;Age&lt;/th&gt;&lt;th&gt;Day&lt;/th&gt;&lt;th&gt;Doctor&lt;/th&gt;&lt;th&gt;Reason&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;`;   // the table</span></span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of loadAppointments</span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> function book() {                                             <span class="op">//</span> the <span class="st">"Book"</span> button</span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a>  const request <span class="op">=</span> {patient_name: $(<span class="st">"name"</span>).value, day: $(<span class="st">"day"</span>).value,   <span class="op">//</span> the name <span class="kw">and</span> the day...</span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a>                   age: $(<span class="st">"age"</span>).value <span class="op">===</span> <span class="st">""</span> ? null : Number($(<span class="st">"age"</span>).value)}<span class="op">;</span>   <span class="op">//</span> ...<span class="kw">and</span> the age (a number)</span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> ($(<span class="st">"doctor"</span>).value.trim()) request.doctor <span class="op">=</span> $(<span class="st">"doctor"</span>).value.trim()<span class="op">;</span>   <span class="op">//</span> the doctor, only <span class="cf">if</span> typed</span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> ($(<span class="st">"reason"</span>).value.trim()) request.reason <span class="op">=</span> $(<span class="st">"reason"</span>).value.trim()<span class="op">;</span>   <span class="op">//</span> the reason, only <span class="cf">if</span> typed</span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a>  const answer <span class="op">=</span> <span class="cf">await</span> call(<span class="st">"POST"</span>, <span class="st">"/appointments"</span>, request)<span class="op">;</span>      <span class="op">//</span> POST <span class="op">/</span>appointments, <span class="cf">with</span> the data <span class="im">as</span> JSON</span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (answer.status <span class="op">!==</span> <span class="dv">201</span>) <span class="cf">return</span> $(<span class="st">"booking"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>div <span class="kw">class</span><span class="op">=</span><span class="st">"error"</span><span class="op">&gt;</span>${explain(answer, <span class="dv">9</span>)}<span class="op">&lt;/</span>div<span class="op">&gt;</span>`<span class="op">;</span>   <span class="op">//</span> a problem</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a>  $(<span class="st">"booking"</span>).innerHTML <span class="op">=</span> `<span class="op">&lt;</span>div <span class="kw">class</span><span class="op">=</span><span class="st">"success"</span><span class="op">&gt;</span>✅ Booked<span class="op">!</span> Appointment <span class="op">&lt;</span>b<span class="op">&gt;</span><span class="co">#${answer.data.id}&lt;/b&gt; for ${answer.data.patient_name}, ${answer.data.day}, with ${answer.data.doctor}.&lt;/div&gt;`;   // success</span></span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>  loadAppointments()<span class="op">;</span>                                               <span class="op">//</span> refresh the appointments table</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of book</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> function checkHealth() {                                     <span class="op">//</span> the status label (top right)</span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> {                                                             <span class="op">//</span> <span class="cf">try</span> to reach <span class="op">/</span>health...</span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a>    const response <span class="op">=</span> <span class="cf">await</span> fetch(<span class="st">"/health"</span>, {cache: <span class="st">"no-store"</span>})<span class="op">;</span>   <span class="op">//</span> ...GET <span class="op">/</span>health</span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a>    $(<span class="st">"badge"</span>).textContent <span class="op">=</span> response.ok ? <span class="st">"🟢 API online"</span> : <span class="st">"⚪ API online · /health comes in Step 11"</span><span class="op">;</span>   <span class="op">//</span> green, <span class="kw">or</span> <span class="kw">not</span> built yet</span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a>  } catch {                                                         <span class="op">//</span> no answer at <span class="bu">all</span></span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a>    $(<span class="st">"badge"</span>).textContent <span class="op">=</span> <span class="st">"🔴 API offline"</span><span class="op">;</span>                       <span class="op">//</span> the server <span class="kw">is</span> down</span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a>  }                                                                 <span class="op">//</span> end of <span class="cf">try</span></span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a>}                                                                   <span class="op">//</span> end of checkHealth</span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a>checkHealth()<span class="op">;</span>                                                      <span class="op">//</span> check once now...</span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a>setInterval(checkHealth, <span class="dv">3000</span>)<span class="op">;</span>                                     <span class="op">//</span> ...<span class="kw">and</span> every <span class="dv">3</span> seconds</span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a>loadAppointments()<span class="op">;</span>                                                 <span class="op">//</span> fill the appointments table</span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>script<span class="op">&gt;</span>                                                           <span class="op">&lt;!--</span> end of the program <span class="op">--&gt;</span></span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>body<span class="op">&gt;</span>                                                             <span class="op">&lt;!--</span> end of what you see <span class="op">--&gt;</span></span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>html<span class="op">&gt;</span>                                                             <span class="op">&lt;!--</span> end of the page <span class="op">--&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Writing front_desk.html</code></pre>
+</div>
+</div>
+<p>Your API now <strong>sends that page</strong> to the browser, at the address <code>/app</code>:</p>
+<div id="c14" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi.responses <span class="im">import</span> FileResponse     <span class="co"># lets an endpoint send back a file, like a web page</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/app"</span>, include_in_schema<span class="op">=</span><span class="va">False</span>)      <span class="co"># GET /app: the front-desk page (hidden from the docs page)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> front_desk():                              <span class="co"># the function that answers</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The front-desk web page, which calls this API."""</span>   <span class="co"># what it does</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> FileResponse(<span class="st">"front_desk.html"</span>)     <span class="co"># send the page's file</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>display(HTML(<span class="ss">f'🏥 Front desk: &lt;a href="</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">/app" target="_blank"&gt;</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">/app&lt;/a&gt;'</span>))   <span class="co"># a clickable link</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+🏥 Front desk: <a href="http://127.0.0.1:8000/app" target="_blank">http://127.0.0.1:8000/app</a>
+</div>
+</div>
+</section>
+<section id="try-it-now-3" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-3">👉 Try it now</h3>
+<p>Open the <strong>front desk</strong>. For now, every part says <em>“This endpoint does not exist yet: you build it in Step …”</em>. That is the page calling your API and getting a <strong>404</strong>. Keep this tab open: after each step, use it again, and watch it come to life.</p>
+<p>Look at the <strong>“Behind the scenes”</strong> box at the bottom: it shows the <strong>request</strong> the page sent (like <code>GET /appointments</code>) and the API’s <strong>raw answer</strong>. The page is just a nicer face on the same API.</p>
+<p>Keep the docs tab open too. After each new step, <strong>refresh</strong> both pages.</p>
+<hr>
+</section>
+</section>
+<section id="step-6-path-parameters-one-patient-at-a-time" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-path-parameters-one-patient-at-a-time">Step 6: Path parameters: one patient at a time</h2>
+<p>Each patient has a number. We want <code>/patients/1</code> to show patient 1, <code>/patients/2</code> to show patient 2, and so on. Instead of writing one endpoint per patient, we leave a <strong>blank</strong> in the address: <code>/patients/{patient_id}</code>. This blank is called a <strong>path parameter</strong>.</p>
+<p>Look at <code>patient_id: int</code> in the code. The <code>: int</code> is a <strong>type hint</strong>: it says the blank must be a whole number. FastAPI <strong>checks it for you</strong>, and turns the text from the address into a number.</p>
+<div id="c17" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Our made-up patients. A real clinic would use a database instead.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>patients <span class="op">=</span> {                                   <span class="co"># a dictionary: patient number -&gt; patient details</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: {<span class="st">"name"</span>: <span class="st">"Ava Chen"</span>, <span class="st">"age"</span>: <span class="dv">34</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Patel"</span>, <span class="st">"health_card"</span>: <span class="st">"FAKE-1001"</span>},      <span class="co"># patient 1</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: {<span class="st">"name"</span>: <span class="st">"Liam Singh"</span>, <span class="st">"age"</span>: <span class="dv">8</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Moreau"</span>, <span class="st">"health_card"</span>: <span class="st">"FAKE-1002"</span>},    <span class="co"># patient 2</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">3</span>: {<span class="st">"name"</span>: <span class="st">"Noah Martin"</span>, <span class="st">"age"</span>: <span class="dv">71</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Patel"</span>, <span class="st">"health_card"</span>: <span class="st">"FAKE-1003"</span>},   <span class="co"># patient 3</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>}                                              <span class="co"># end of the patients</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/patients/</span><span class="sc">{patient_id}</span><span class="st">"</span>)             <span class="co"># {patient_id} is a blank in the address, filled in by the caller</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_patient(patient_id: <span class="bu">int</span>):              <span class="co"># ": int" = it must be a whole number. FastAPI checks it for you</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Get one patient by their number."""</span>     <span class="co"># shown on the docs page</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> patients[patient_id]                <span class="co"># look up the patient and send the details back</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/patients/1"</span>))   <span class="co"># patient 1 exists</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/patients/abc"</span>)) <span class="co"># "abc" is not a number</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+{
+  "name": "Ava Chen",
+  "age": 34,
+  "doctor": "Dr. Patel",
+  "health_card": "FAKE-1001"
+}
+
+Status code: 422
+{
+  "detail": [
+    {
+      "type": "int_parsing",
+      "loc": [
+        "path",
+        "patient_id"
+      ],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "input": "abc"
+    }
+  ]
+}
+</code></pre>
+</div>
+</div>
+<p><strong>Look at the second answer.</strong> You wrote no code to check that <code>patient_id</code> is a number, yet FastAPI answered <strong>422</strong> with the message <em>“Input should be a valid integer”</em>. That is the power of the <code>: int</code> type hint.</p>
+<section id="try-it-now-4" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-4">👉 Try it now</h3>
+<ol type="1">
+<li>In your browser, open <code>/patients/2</code> (add it to the end of your API address).</li>
+<li>Now open <code>/patients/99</code>. Patient 99 does not exist. You get <strong>Internal Server Error</strong> (code <strong>500</strong>), and the notebook may show a long red error message. Our code <strong>crashed</strong>: it looked for patient 99 and did not find it.</li>
+<li>🏥 On the <strong>front desk</strong>, find patient <strong>1</strong>: you see Ava Chen’s card. Then try <strong>99</strong> (the page says the server crashed) and <strong>abc</strong> (the page lists the 422 mistake).</li>
+</ol>
+<p>A crash is bad: the caller does not know what went wrong. Let’s fix it.</p>
+<hr>
+</section>
+</section>
+<section id="step-7-clear-errors-with-httpexception" class="level2">
+<h2 class="anchored" data-anchor-id="step-7-clear-errors-with-httpexception">Step 7: Clear errors with HTTPException</h2>
+<p>When something is not found, a good API answers with <strong>404</strong> and a clear message, instead of crashing. In FastAPI, you do that with <code>raise HTTPException(...)</code>.</p>
+<p>The next cell defines <code>/patients/{patient_id}</code> again. Because the address and the method are the same, the <strong>new version replaces the old one</strong>.</p>
+<div id="c20" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> HTTPException              <span class="co"># lets us send back a proper error</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/patients/</span><span class="sc">{patient_id}</span><span class="st">"</span>)             <span class="co"># the same address as in Step 6: this new version replaces the old one</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_patient(patient_id: <span class="bu">int</span>):              <span class="co"># the patient number (FastAPI still checks it is a whole number)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Get one patient by their number."""</span>     <span class="co"># shown on the docs page</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> patient_id <span class="kw">not</span> <span class="kw">in</span> patients:             <span class="co"># is there no patient with this number?</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">404</span>, detail<span class="op">=</span><span class="ss">f"Patient </span><span class="sc">{</span>patient_id<span class="sc">}</span><span class="ss"> not found"</span>)   <span class="co"># then send 404 with a clear message</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> patients[patient_id]                <span class="co"># the patient exists: send the details back</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/patients/99"</span>))  <span class="co"># a clear 404 now, instead of a crash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 404
+{
+  "detail": "Patient 99 not found"
+}
+</code></pre>
+</div>
+</div>
+<section id="try-it-now-5" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-5">👉 Try it now</h3>
+<p>Refresh <code>/patients/99</code> in your browser. You now see <code>{"detail":"Patient 99 not found"}</code>. The program calling your API knows exactly what went wrong.</p>
+<p>🏥 On the <strong>front desk</strong>, find patient <strong>99</strong> again: the page now shows <em>“Patient 99 not found”</em>, the message you wrote, instead of a crash.</p>
+<hr>
+</section>
+</section>
+<section id="step-8-query-parameters-filter-a-list" class="level2">
+<h2 class="anchored" data-anchor-id="step-8-query-parameters-filter-a-list">Step 8: Query parameters: filter a list</h2>
+<p>Now we list the clinic’s appointments. Sometimes you want <strong>all</strong> of them, and sometimes only some of them, for example <em>only Monday</em>. Options like this go after a <code>?</code> in the address:</p>
+<pre><code>/appointments?day=Monday&amp;doctor=Dr. Patel</code></pre>
+<p>These are <strong>query parameters</strong>. In FastAPI, every function input that is <strong>not</strong> in the address <code>{...}</code> becomes a query parameter. Giving it a default value (<code>= None</code>) makes it <strong>optional</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Path parameter</th>
+<th>Query parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Example</td>
+<td><code>/patients/1</code></td>
+<td><code>/appointments?day=Monday</code></td>
+</tr>
+<tr class="even">
+<td>Used for</td>
+<td><strong>which</strong> thing you want</td>
+<td><strong>options</strong>, like filters</td>
+</tr>
+<tr class="odd">
+<td>Required?</td>
+<td>yes</td>
+<td>usually optional</td>
+</tr>
+</tbody>
+</table>
+<div id="c23" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>appointments <span class="op">=</span> [                               <span class="co"># the clinic's booked appointments (a list of dictionaries)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"id"</span>: <span class="dv">1</span>, <span class="st">"patient_name"</span>: <span class="st">"Ava Chen"</span>, <span class="st">"age"</span>: <span class="dv">34</span>, <span class="st">"day"</span>: <span class="st">"Monday"</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Patel"</span>, <span class="st">"reason"</span>: <span class="st">"Check-up"</span>},        <span class="co"># appointment 1</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"id"</span>: <span class="dv">2</span>, <span class="st">"patient_name"</span>: <span class="st">"Liam Singh"</span>, <span class="st">"age"</span>: <span class="dv">8</span>, <span class="st">"day"</span>: <span class="st">"Monday"</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Moreau"</span>, <span class="st">"reason"</span>: <span class="st">"Vaccine"</span>},        <span class="co"># appointment 2</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"id"</span>: <span class="dv">3</span>, <span class="st">"patient_name"</span>: <span class="st">"Noah Martin"</span>, <span class="st">"age"</span>: <span class="dv">71</span>, <span class="st">"day"</span>: <span class="st">"Wednesday"</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Patel"</span>, <span class="st">"reason"</span>: <span class="st">"Blood test"</span>}, <span class="co"># appointment 3</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>]                                              <span class="co"># end of the appointments</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/appointments"</span>)                      <span class="co"># GET /appointments, with optional filters after a "?"</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> list_appointments(day: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>, doctor: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>):   <span class="co"># "= None" makes each filter optional</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""List the appointments. You can filter them by day and by doctor."""</span>   <span class="co"># shown on the docs page</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    found <span class="op">=</span> appointments                       <span class="co"># start with all the appointments</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> day:                                    <span class="co"># was a day given?</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        found <span class="op">=</span> [appointment <span class="cf">for</span> appointment <span class="kw">in</span> found <span class="cf">if</span> appointment[<span class="st">"day"</span>].lower() <span class="op">==</span> day.lower()]           <span class="co"># keep only that day (capital letters do not matter)</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> doctor:                                 <span class="co"># was a doctor given?</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>        found <span class="op">=</span> [appointment <span class="cf">for</span> appointment <span class="kw">in</span> found <span class="cf">if</span> appointment[<span class="st">"doctor"</span>].lower() <span class="op">==</span> doctor.lower()]     <span class="co"># keep only that doctor</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> found                               <span class="co"># send back the list (it can be empty)</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/appointments"</span>))                  <span class="co"># all the appointments</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/appointments?day=Monday"</span>))       <span class="co"># only Monday</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/appointments"</span>, params<span class="op">=</span>{<span class="st">"day"</span>: <span class="st">"monday"</span>, <span class="st">"doctor"</span>: <span class="st">"Dr. Patel"</span>}))   <span class="co"># params= writes the "?" part for you</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+[
+  {
+    "id": 1,
+    "patient_name": "Ava Chen",
+    "age": 34,
+    "day": "Monday",
+    "doctor": "Dr. Patel",
+    "reason": "Check-up"
+  },
+  {
+    "id": 2,
+    "patient_name": "Liam Singh",
+    "age": 8,
+    "day": "Monday",
+    "doctor": "Dr. Moreau",
+    "reason": "Vaccine"
+  },
+  {
+    "id": 3,
+    "patient_name": "Noah Martin",
+    "age": 71,
+    "day": "Wednesday",
+    "doctor": "Dr. Patel",
+    "reason": "Blood test"
+  }
+]
+
+Status code: 200
+[
+  {
+    "id": 1,
+    "patient_name": "Ava Chen",
+    "age": 34,
+    "day": "Monday",
+    "doctor": "Dr. Patel",
+    "reason": "Check-up"
+  },
+  {
+    "id": 2,
+    "patient_name": "Liam Singh",
+    "age": 8,
+    "day": "Monday",
+    "doctor": "Dr. Moreau",
+    "reason": "Vaccine"
+  }
+]
+
+Status code: 200
+[
+  {
+    "id": 1,
+    "patient_name": "Ava Chen",
+    "age": 34,
+    "day": "Monday",
+    "doctor": "Dr. Patel",
+    "reason": "Check-up"
+  }
+]
+</code></pre>
+</div>
+</div>
+<section id="try-it-now-6" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-6">👉 Try it now</h3>
+<ol type="1">
+<li>Refresh the docs page and open <strong>GET /appointments</strong>. FastAPI shows two optional boxes: <strong>day</strong> and <strong>doctor</strong>.</li>
+<li>Click <strong>Try it out</strong>, type <code>Wednesday</code> in <strong>day</strong>, and click <strong>Execute</strong>. Look at the <strong>Request URL</strong>: FastAPI added <code>?day=Wednesday</code> for you.</li>
+<li>✏️ Try a day with no appointments, like <code>Friday</code>. You get an empty list <code>[]</code>, and that is not an error: the answer is simply <em>“none”</em>.</li>
+<li>🏥 On the <strong>front desk</strong>, click <strong>Show</strong> under <em>Appointments</em>: a table appears. Choose a day or type a doctor, and click <strong>Show</strong> again. In <em>Behind the scenes</em>, look at the request: the page wrote the <code>?day=...</code> part for you.</li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="step-9-post-and-pydantic-book-an-appointment-and-check-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-9-post-and-pydantic-book-an-appointment-and-check-the-data">Step 9: POST and Pydantic: book an appointment (and check the data!)</h2>
+<p>To <strong>create</strong> something, we use <strong>POST</strong>, and we send the data in the <strong>body</strong> of the request, as JSON.</p>
+<p>But data from outside can be wrong: a missing name, an age of 150, a Sunday when the clinic is closed. In healthcare, wrong data can be dangerous. So we describe the <strong>shape of good data</strong> with a <strong>Pydantic model</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AppointmentRequest(BaseModel):  <span class="co"># the shape of good data</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    age: <span class="bu">int</span> <span class="op">=</span> Field(ge<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">120</span>)    <span class="co"># a whole number from 0 to 120</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>FastAPI then checks every request <strong>before your function runs</strong>. If something is wrong, it answers <strong>422</strong> and explains each mistake, and your function never sees the bad data.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Rule</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ge=0</code></td>
+<td><strong>g</strong>reater than or <strong>e</strong>qual to 0</td>
+</tr>
+<tr class="even">
+<td><code>le=120</code></td>
+<td><strong>l</strong>ess than or <strong>e</strong>qual to 120</td>
+</tr>
+<tr class="odd">
+<td><code>min_length=2</code></td>
+<td>at least 2 characters</td>
+</tr>
+<tr class="even">
+<td><code>Literal["Monday", ...]</code></td>
+<td>only these exact values</td>
+</tr>
+<tr class="odd">
+<td><code>= "Dr. Patel"</code></td>
+<td>optional: this value is used if it is missing</td>
+</tr>
+</tbody>
+</table>
+<div id="c26" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Literal                    <span class="co"># lets us list the only values that are allowed</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel, Field         <span class="co"># BaseModel describes the shape of data; Field adds rules</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AppointmentRequest(BaseModel):           <span class="co"># the data needed to book an appointment</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""What the caller must send to book an appointment."""</span>                   <span class="co"># shown on the docs page</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    patient_name: <span class="bu">str</span> <span class="op">=</span> Field(min_length<span class="op">=</span><span class="dv">2</span>, max_length<span class="op">=</span><span class="dv">50</span>)                    <span class="co"># a name, from 2 to 50 characters</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    age: <span class="bu">int</span> <span class="op">=</span> Field(ge<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">120</span>)                                             <span class="co"># a whole number from 0 to 120</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    day: Literal[<span class="st">"Monday"</span>, <span class="st">"Tuesday"</span>, <span class="st">"Wednesday"</span>, <span class="st">"Thursday"</span>, <span class="st">"Friday"</span>]       <span class="co"># weekdays only: the clinic is closed on weekends</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    doctor: <span class="bu">str</span> <span class="op">=</span> <span class="st">"Dr. Patel"</span>                                                  <span class="co"># optional: Dr. Patel if it is missing</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    reason: <span class="bu">str</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="st">"Check-up"</span>, max_length<span class="op">=</span><span class="dv">200</span>)                    <span class="co"># optional, at most 200 characters</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">"/appointments"</span>, status_code<span class="op">=</span><span class="dv">201</span>)   <span class="co"># POST = create something new. 201 = "Created"</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> book_appointment(request: AppointmentRequest):   <span class="co"># FastAPI reads the JSON body and checks it with our rules</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Book a new appointment."""</span>             <span class="co"># shown on the docs page</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    new_appointment <span class="op">=</span> request.model_dump()    <span class="co"># turn the checked data into a normal Python dictionary</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    new_appointment[<span class="st">"id"</span>] <span class="op">=</span> <span class="bu">max</span>([appointment[<span class="st">"id"</span>] <span class="cf">for</span> appointment <span class="kw">in</span> appointments], default<span class="op">=</span><span class="dv">0</span>) <span class="op">+</span> <span class="dv">1</span>   <span class="co"># the next free number</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    appointments.append(new_appointment)      <span class="co"># save it with the other appointments</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> new_appointment                    <span class="co"># send it back, so the caller knows its number</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>good <span class="op">=</span> {<span class="st">"patient_name"</span>: <span class="st">"Maya Roy"</span>, <span class="st">"age"</span>: <span class="dv">29</span>, <span class="st">"day"</span>: <span class="st">"Friday"</span>, <span class="st">"reason"</span>: <span class="st">"Flu shot"</span>}   <span class="co"># correct data (no doctor: Dr. Patel is used)</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>show(requests.post(BASE_URL <span class="op">+</span> <span class="st">"/appointments"</span>, json<span class="op">=</span>good))   <span class="co"># json= sends the dictionary as JSON in the body</span></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>bad <span class="op">=</span> {<span class="st">"patient_name"</span>: <span class="st">"M"</span>, <span class="st">"age"</span>: <span class="dv">150</span>, <span class="st">"day"</span>: <span class="st">"Sunday"</span>}    <span class="co"># three mistakes in one request!</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>show(requests.post(BASE_URL <span class="op">+</span> <span class="st">"/appointments"</span>, json<span class="op">=</span>bad))    <span class="co"># FastAPI answers 422 and explains each mistake</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 201
+{
+  "patient_name": "Maya Roy",
+  "age": 29,
+  "day": "Friday",
+  "doctor": "Dr. Patel",
+  "reason": "Flu shot",
+  "id": 4
+}
+
+Status code: 422
+{
+  "detail": [
+    {
+      "type": "string_too_short",
+      "loc": [
+        "body",
+        "patient_name"
+      ],
+      "msg": "String should have at least 2 characters",
+      "input": "M",
+      "ctx": {
+        "min_length": 2
+      }
+    },
+    {
+      "type": "less_than_equal",
+      "loc": [
+        "body",
+        "age"
+      ],
+      "msg": "Input should be less than or equal to 120",
+      "input": 150,
+      "ctx": {
+        "le": 120
+      }
+    },
+    {
+      "type": "literal_error",
+      "loc": [
+        "body",
+        "day"
+      ],
+      "msg": "Input should be 'Monday', 'Tuesday', 'Wednesday', 'Thursday' or 'Friday'",
+      "input": "Sunday",
+      "ctx": {
+        "expected": "'Monday', 'Tuesday', 'Wednesday', 'Thursday' or 'Friday'"
+      }
+    }
+  ]
+}
+</code></pre>
+</div>
+</div>
+<p><strong>Read the 422 answer.</strong> It lists <strong>three</strong> problems. For each one: - <code>loc</code> says <strong>where</strong> the mistake is (for example <code>["body", "age"]</code>), - <code>msg</code> says <strong>what</strong> is wrong (for example <em>“Input should be less than or equal to 120”</em>).</p>
+<p>You did not write a single <code>if</code> to check these rules: Pydantic did all of it.</p>
+<section id="try-it-now-7" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-7">👉 Try it now</h3>
+<ol type="1">
+<li>Refresh the docs page and open <strong>POST /appointments</strong>. Scroll down to <strong>Schemas</strong>: FastAPI shows your <code>AppointmentRequest</code> with all its rules.</li>
+<li>Click <strong>Try it out</strong>, change the example data to book an appointment for yourself (a made-up name!), and click <strong>Execute</strong>. You should get <strong>201</strong>.</li>
+<li>Open <code>/appointments</code> in your browser: your appointment is in the list.</li>
+<li>✏️ Try to break it: leave out <code>day</code>, write <code>"age": "twenty"</code>, or use <code>"Saturday"</code>. What does each error say?</li>
+<li>🏥 On the <strong>front desk</strong>, book an appointment: <em>“✅ Booked!”</em>, and it appears in the table. Now book for age <strong>150</strong> on a <strong>Sunday</strong> with the name <strong>M</strong>: the page lists all <strong>three</strong> mistakes, in plain words.</li>
+</ol>
+<hr>
+</section>
+</section>
+<section id="step-10-response-models-send-back-only-what-is-allowed" class="level2">
+<h2 class="anchored" data-anchor-id="step-10-response-models-send-back-only-what-is-allowed">Step 10: Response models: send back only what is allowed</h2>
+<p>Open <code>/patients/1</code> again and look closely: it sends the <strong>health card number</strong>! On the front desk, it is the orange row marked 🔓. Anyone who calls the API can see it. In a real clinic, that would be a serious <strong>privacy</strong> problem.</p>
+<p>A <strong>response model</strong> lists exactly which fields may be sent back. Everything else is removed automatically, even if your function returns it by mistake.</p>
+<div id="c29" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PatientPublic(BaseModel):                <span class="co"># what callers may see about a patient</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The public details of a patient (no private information)."""</span>   <span class="co"># shown on the docs page</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span>                                  <span class="co"># the name</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    age: <span class="bu">int</span>                                   <span class="co"># the age</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    doctor: <span class="bu">str</span>                                <span class="co"># the doctor</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># There is no health_card here, so it is never sent back.</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/patients/</span><span class="sc">{patient_id}</span><span class="st">"</span>, response_model<span class="op">=</span>PatientPublic)   <span class="co"># response_model = send back ONLY these fields</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_patient(patient_id: <span class="bu">int</span>):              <span class="co"># the same endpoint as in Step 7 (this version replaces it)</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Get one patient by their number, without private details."""</span>   <span class="co"># shown on the docs page</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> patient_id <span class="kw">not</span> <span class="kw">in</span> patients:             <span class="co"># is there no patient with this number?</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">404</span>, detail<span class="op">=</span><span class="ss">f"Patient </span><span class="sc">{</span>patient_id<span class="sc">}</span><span class="ss"> not found"</span>)   <span class="co"># then send a clear 404</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> patients[patient_id]                <span class="co"># we return everything, but FastAPI removes the health card</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/patients/1"</span>))   <span class="co"># look: no health card number any more</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+{
+  "name": "Ava Chen",
+  "age": 34,
+  "doctor": "Dr. Patel"
+}
+</code></pre>
+</div>
+</div>
+<section id="try-it-now-8" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-8">👉 Try it now</h3>
+<p>🏥 On the <strong>front desk</strong>, find patient <strong>1</strong> again: the orange health-card row is <strong>gone</strong>. The page did not change at all: the API simply stopped sending the number.</p>
+<p><strong>Think about it:</strong> the function still returns the health card number, but it never leaves the server. Why is it safer to list what is <strong>allowed</strong> than to remember to remove what is <strong>private</strong>? (This idea is called an <em>allowlist</em>.)</p>
+<hr>
+</section>
+</section>
+<section id="step-11-a-health-check" class="level2">
+<h2 class="anchored" data-anchor-id="step-11-a-health-check">Step 11: A health check</h2>
+<p>Real APIs have a tiny endpoint, usually <code>/health</code>, that answers <em>“I am OK”</em>. Hospital IT systems call it every few seconds. If it stops answering, someone gets an alert.</p>
+<p>In <strong>Lab 2</strong>, your health check will also say whether the <strong>AI model</strong> is loaded and ready.</p>
+<div id="c32" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/health"</span>)                            <span class="co"># GET /health: "are you OK?"</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> health():                                  <span class="co"># the function that answers</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Check that the API is running."""</span>       <span class="co"># shown on the docs page</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"status"</span>: <span class="st">"ok"</span>, <span class="st">"patients"</span>: <span class="bu">len</span>(patients), <span class="st">"appointments"</span>: <span class="bu">len</span>(appointments)}   <span class="co"># "ok", plus a few numbers</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/health"</span>))       <span class="co"># call it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+{
+  "status": "ok",
+  "patients": 3,
+  "appointments": 5
+}
+</code></pre>
+</div>
+</div>
+<section id="try-it-now-9" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-now-9">👉 Try it now</h3>
+<p>🏥 Look at the top-right corner of the <strong>front desk</strong>: it now says <strong>🟢 API online</strong>. The page calls <code>/health</code> every 3 seconds, like a tiny monitoring system. Before this step it said <code>/health</code> was missing.</p>
+<hr>
+</section>
+</section>
+<section id="step-12-your-turn-build-your-own-endpoint" class="level2">
+<h2 class="anchored" data-anchor-id="step-12-your-turn-build-your-own-endpoint">Step 12: Your turn, build your own endpoint! ✏️</h2>
+<p>Here are some endpoints you can <strong>copy and paste</strong>: 1. Select all the code of an example and copy it (<strong>Ctrl + C</strong>, or <strong>Cmd + C</strong> on a Mac). 2. Paste it into the cell below this text, <strong>replacing</strong> what is there. 3. Run the cell, then refresh the docs page: your new endpoint is there! 4. Change it to make it your own. Then try writing one from scratch.</p>
+<blockquote class="blockquote">
+<p>Each example adds a <strong>new</strong> endpoint, so you can try them all, one after another.</p>
+</blockquote>
+<section id="clinic-hours" class="level3">
+<h3 class="anchored" data-anchor-id="clinic-hours">🕐 1. Clinic hours</h3>
+<p>A simple GET endpoint that always gives the same answer.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/hours"</span>)                             <span class="co"># GET /hours</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clinic_hours():                            <span class="co"># the function that answers</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""When the clinic is open."""</span>             <span class="co"># shown on the docs page</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"Monday to Friday"</span>: <span class="st">"9 a.m. to 5 p.m."</span>, <span class="st">"Saturday and Sunday"</span>: <span class="st">"Closed"</span>}   <span class="co"># sent back as JSON</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/hours"</span>))        <span class="co"># test it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="bmi-calculator" class="level3">
+<h3 class="anchored" data-anchor-id="bmi-calculator">⚖️ 2. BMI calculator</h3>
+<p>Query parameters with rules: the weight and the height must be above 0. Not medical advice!</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastapi <span class="im">import</span> Query                      <span class="co"># adds rules to query parameters</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/bmi"</span>)                               <span class="co"># GET /bmi?weight_kg=70&amp;height_m=1.75</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bmi(weight_kg: <span class="bu">float</span> <span class="op">=</span> Query(gt<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">400</span>), height_m: <span class="bu">float</span> <span class="op">=</span> Query(gt<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="fl">2.5</span>)):   <span class="co"># gt = "greater than"</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Body mass index: the weight (kg) divided by the height (m) squared."""</span>   <span class="co"># shown on the docs page</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> weight_kg <span class="op">/</span> height_m <span class="op">**</span> <span class="dv">2</span>          <span class="co"># ** 2 means "squared"</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"bmi"</span>: <span class="bu">round</span>(value, <span class="dv">1</span>), <span class="st">"note"</span>: <span class="st">"A learning demo, not medical advice."</span>}   <span class="co"># rounded to 1 decimal</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/bmi"</span>, params<span class="op">=</span>{<span class="st">"weight_kg"</span>: <span class="dv">70</span>, <span class="st">"height_m"</span>: <span class="fl">1.75</span>}))   <span class="co"># good values: 200</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/bmi"</span>, params<span class="op">=</span>{<span class="st">"weight_kg"</span>: <span class="op">-</span><span class="dv">5</span>, <span class="st">"height_m"</span>: <span class="fl">1.75</span>}))   <span class="co"># a negative weight: 422</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="our-doctors" class="level3">
+<h3 class="anchored" data-anchor-id="our-doctors">👩‍⚕️ 3. Our doctors</h3>
+<p>A list with an optional filter, like Step 8.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>doctors <span class="op">=</span> [                                    <span class="co"># the clinic's doctors (made up)</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"name"</span>: <span class="st">"Dr. Patel"</span>, <span class="st">"speciality"</span>: <span class="st">"Family medicine"</span>, <span class="st">"languages"</span>: [<span class="st">"English"</span>, <span class="st">"Hindi"</span>]},    <span class="co"># doctor 1</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"name"</span>: <span class="st">"Dr. Moreau"</span>, <span class="st">"speciality"</span>: <span class="st">"Children's health"</span>, <span class="st">"languages"</span>: [<span class="st">"English"</span>, <span class="st">"French"</span>]},   <span class="co"># doctor 2</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>]                                              <span class="co"># end of the doctors</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/doctors"</span>)                           <span class="co"># GET /doctors, or /doctors?language=French</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> list_doctors(language: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>): <span class="co"># an optional filter</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""List the doctors. You can filter them by a language they speak."""</span>   <span class="co"># shown on the docs page</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> language <span class="kw">is</span> <span class="va">None</span>:                       <span class="co"># no filter?</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> doctors                         <span class="co"># then send all the doctors</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [doctor <span class="cf">for</span> doctor <span class="kw">in</span> doctors <span class="cf">if</span> language.capitalize() <span class="kw">in</span> doctor[<span class="st">"languages"</span>]]   <span class="co"># only the doctors who speak it</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/doctors"</span>, params<span class="op">=</span>{<span class="st">"language"</span>: <span class="st">"french"</span>}))   <span class="co"># test it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="cancel-an-appointment" class="level3">
+<h3 class="anchored" data-anchor-id="cancel-an-appointment">🗑️ 4. Cancel an appointment</h3>
+<p>A <strong>DELETE</strong> endpoint, with a 404 when the appointment does not exist.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.delete</span>(<span class="st">"/appointments/</span><span class="sc">{appointment_id}</span><span class="st">"</span>)  <span class="co"># DELETE = remove something</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cancel_appointment(appointment_id: <span class="bu">int</span>):   <span class="co"># the number of the appointment to cancel</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cancel an appointment by its number."""</span>  <span class="co"># shown on the docs page</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> appointment <span class="kw">in</span> appointments:           <span class="co"># look at each appointment...</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> appointment[<span class="st">"id"</span>] <span class="op">==</span> appointment_id:   <span class="co"># ...is it the one we want?</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>            appointments.remove(appointment)   <span class="co"># yes: remove it</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> {<span class="st">"cancelled"</span>: appointment_id}   <span class="co"># and say so</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> HTTPException(status_code<span class="op">=</span><span class="dv">404</span>, detail<span class="op">=</span><span class="ss">f"Appointment </span><span class="sc">{</span>appointment_id<span class="sc">}</span><span class="ss"> not found"</span>)   <span class="co"># not found: 404</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>show(requests.delete(BASE_URL <span class="op">+</span> <span class="st">"/appointments/1"</span>))   <span class="co"># cancel appointment 1</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>show(requests.delete(BASE_URL <span class="op">+</span> <span class="st">"/appointments/1"</span>))   <span class="co"># again: it is gone now, so 404</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="more-ideas-to-write-yourself" class="level3">
+<h3 class="anchored" data-anchor-id="more-ideas-to-write-yourself">💡 More ideas to write yourself</h3>
+<ul>
+<li>💊 <code>GET /pharmacy</code> that returns the pharmacy’s opening hours.</li>
+<li>🔎 <code>GET /patients</code> that lists all patients (with <code>response_model=list[PatientPublic]</code>, so no health card numbers!).</li>
+<li>📝 <code>PUT /appointments/{appointment_id}</code> that changes the day of an appointment.</li>
+</ul>
+<div id="c35" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ✏️ CHANGE ME: paste an example from above here, or write your own endpoint</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">"/my-endpoint"</span>)                       <span class="co"># ✏️ the method (get, post, delete...) and the address</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> my_endpoint():                             <span class="co"># ✏️ a name for the function</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""✏️ Describe what your endpoint does."""</span>  <span class="co"># shown on the docs page</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"message"</span>: <span class="st">"Hello from my endpoint!"</span>}   <span class="co"># ✏️ what to send back</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>show(requests.get(BASE_URL <span class="op">+</span> <span class="st">"/my-endpoint"</span>))  <span class="co"># ✏️ test it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Status code: 200
+{
+  "message": "Hello from my endpoint!"
+}
+</code></pre>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="you-built-an-api-cheat-sheet" class="level2">
+<h2 class="anchored" data-anchor-id="you-built-an-api-cheat-sheet">🎉 You built an API! Cheat sheet</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>I want to…</th>
+<th>FastAPI code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>create the API</td>
+<td><code>app = FastAPI(title="...")</code></td>
+</tr>
+<tr class="even">
+<td>read something</td>
+<td><code>@app.get("/address")</code></td>
+</tr>
+<tr class="odd">
+<td>create something</td>
+<td><code>@app.post("/address", status_code=201)</code></td>
+</tr>
+<tr class="even">
+<td>remove something</td>
+<td><code>@app.delete("/address/{id}")</code></td>
+</tr>
+<tr class="odd">
+<td>a blank in the address</td>
+<td><code>@app.get("/patients/{patient_id}")</code> and <code>def f(patient_id: int)</code></td>
+</tr>
+<tr class="even">
+<td>an optional filter</td>
+<td><code>def f(day: str \| None = None)</code> → <code>/address?day=Monday</code></td>
+</tr>
+<tr class="odd">
+<td>check the data that is sent</td>
+<td>a Pydantic model: <code>class X(BaseModel): age: int = Field(ge=0, le=120)</code></td>
+</tr>
+<tr class="even">
+<td>send a clear error</td>
+<td><code>raise HTTPException(status_code=404, detail="...")</code></td>
+</tr>
+<tr class="odd">
+<td>send back only some fields</td>
+<td><code>@app.get(..., response_model=PatientPublic)</code></td>
+</tr>
+<tr class="even">
+<td>see and test everything</td>
+<td>open <code>/docs</code></td>
+</tr>
+<tr class="odd">
+<td>send a web page from the API</td>
+<td><code>@app.get("/app")</code> + <code>return FileResponse("front_desk.html")</code></td>
+</tr>
+<tr class="even">
+<td>a web page that calls the API</td>
+<td>JavaScript: <code>fetch("/appointments")</code></td>
+</tr>
+<tr class="odd">
+<td>call an API from Python</td>
+<td><code>requests.get(url)</code>, <code>requests.post(url, json={...})</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="think-about-it-apis-in-real-healthcare" class="level2">
+<h2 class="anchored" data-anchor-id="think-about-it-apis-in-real-healthcare">Think about it: APIs in real healthcare</h2>
+<ol type="1">
+<li><strong>Privacy.</strong> Our API answered anyone who asked. Who should be allowed to see a patient’s details? (In <strong>Lab 2</strong>, you will protect an API with a <strong>key</strong>.)</li>
+<li><strong>Checking data.</strong> Why does it matter more in healthcare than in, say, a game, that the API refuses an age of 150 or a missing name?</li>
+<li><strong>Errors.</strong> Why is a clear 404 better than a crash (500), for the program that calls your API?</li>
+<li><strong>One API, many users.</strong> The docs page, the front desk and your Python code all used the <strong>same</strong> endpoints. Why is it useful that the rules (like the age check) live in the API, and not in each app?</li>
+<li><strong>What comes next.</strong> Today, your API answers with data you wrote by hand. In <strong>Lab 2</strong>, an endpoint will answer with the prediction of an <strong>AI model</strong>.</li>
+</ol>
+<hr>
+</section>
+<section id="finished-stop-the-server" class="level2">
+<h2 class="anchored" data-anchor-id="finished-stop-the-server">Finished? Stop the server</h2>
+<p>Run this cell when you are done. To start the server again, run Step 3.</p>
+<div id="c38" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"server"</span> <span class="kw">in</span> <span class="bu">globals</span>():                      <span class="co"># is the server running?</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    server.should_exit <span class="op">=</span> <span class="va">True</span>                  <span class="co"># ask it to stop</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    time.sleep(<span class="dv">1</span>)                              <span class="co"># give it a second to finish</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">del</span> server                                 <span class="co"># forget it, so Step 3 can start a new one</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Stopped. Goodbye!"</span>)                     <span class="co"># done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Stopped. Goodbye!</code></pre>
+</div>
+</div>
+<hr>
+</section>
+<section id="troubleshooting" class="level2">
+<h2 class="anchored" data-anchor-id="troubleshooting">Troubleshooting</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td>Run Step 1 again. If it still fails: <strong>Kernel → Restart</strong>, then run from the top.</td>
+</tr>
+<tr class="even">
+<td><code>NameError: name ... is not defined</code></td>
+<td>A cell was skipped. Run the cells from the top, in order.</td>
+</tr>
+<tr class="odd">
+<td>The link does not open</td>
+<td>The notebook must run on the <strong>same computer</strong> as your browser (not Google Colab). Copy the address printed in Step 3 into your browser.</td>
+</tr>
+<tr class="even">
+<td><code>{"detail":"Not Found"}</code></td>
+<td>The address has no endpoint. Check the spelling, and that you ran the cell that creates it.</td>
+</tr>
+<tr class="odd">
+<td>My change does not show</td>
+<td>Run the endpoint’s cell again, then refresh the browser (or the docs page).</td>
+</tr>
+<tr class="even">
+<td><strong>422</strong> Unprocessable Entity</td>
+<td>The data you sent breaks a rule. Read <code>loc</code> (where) and <code>msg</code> (what) in the answer.</td>
+</tr>
+<tr class="odd">
+<td><strong>500</strong> Internal Server Error</td>
+<td>Your function crashed. Read the red error message in the notebook to find the line.</td>
+</tr>
+<tr class="even">
+<td>The page stopped working after a restart</td>
+<td>Restarting the kernel stops the server. Run all the cells from the top: the address (port) may have changed.</td>
+</tr>
+<tr class="odd">
+<td><code>ConnectionError</code> in Python</td>
+<td>The server is not running. Run Step 3 again.</td>
+</tr>
+<tr class="even">
+<td>The front desk says <em>“Cannot reach the API”</em> or <em>“🔴 API offline”</em></td>
+<td>The server stopped (or the kernel was restarted). Run Step 3 again, then refresh the page.</td>
+</tr>
+<tr class="odd">
+<td>The front desk says <em>“This endpoint does not exist yet”</em></td>
+<td>Run the cell of the step it names. Then click the button again.</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/Aarbaab\.github\.io\/clinical-ai-labs\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../setup.html" class="pagination-link" aria-label="Before you start">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Before you start</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../labs/lab2.html" class="pagination-link" aria-label="Lab 2: Serve the stroke-risk model with FastAPI">
+        <span class="nav-page-text"><span class="chapter-title">Lab 2: Serve the stroke-risk model with FastAPI</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Aarbaab/clinical-ai-labs/blob/main/labs/lab1.ipynb" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Aarbaab/clinical-ai-labs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

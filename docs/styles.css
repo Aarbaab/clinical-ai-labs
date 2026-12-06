@@ -1,0 +1,4 @@
+/* small touches for the labs website */
+.btn { margin: 2px 4px 8px 0; }
+div.cell-output-display table { font-size: 0.85em; }
+.sidebar-item-text { font-size: 0.95em; }

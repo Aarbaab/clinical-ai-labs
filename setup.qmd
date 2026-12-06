@@ -1,0 +1,49 @@
+# Before you start {.unnumbered}
+
+## What you need
+
+| | |
+|---|---|
+| **Python 3.14** | the version installed on the lab computers |
+| **VS Code** | with the **Python** and **Jupyter** extensions |
+| **Internet** | each lab installs its packages, and some download data or models the first time |
+| **A free Groq key** | only for Labs 3 and 5 (the AI). Without a key, they run in a **practice mode** |
+
+## Running a lab, step by step
+
+1. Open the lab's page on this website and click **⬇ Download the notebook**. For Labs 2 and 3, also click **⬇ Download the dataset**.
+2. Put the downloaded files **in the same folder** (for example `Documents/ai-labs/lab2`).
+3. In VS Code: **File → Open Folder…** and choose that folder. Then click the notebook (`.ipynb`) to open it.
+4. At the top right of the notebook, click **Select Kernel** and choose **Python 3.14**.
+5. Run the cells **from top to bottom** with **Shift + Enter**. The first cell installs the packages: wait until it finishes.
+
+::: {.callout-tip}
+## Run the labs on your own computer, not in Google Colab
+Each lab starts a small web server inside the notebook, and opens web pages from it (`http://127.0.0.1:8000`). These pages only work on the computer that runs the notebook.
+:::
+
+## What each lab needs
+
+| Lab | Files to download | Downloads by itself (first run) | Groq key |
+|---|---|---|---|
+| 1 | the notebook | — | — |
+| 2 | the notebook + `Stroke_analysis1.csv` | — | — |
+| 3 | the notebook + `Stroke_analysis1.csv` | — | yes (or practice mode) |
+| 4 | the notebook | the X-rays (about 20 MB, from Zenodo) | — |
+| 5 | the notebook | the embedding model (about 90 MB, from Hugging Face) | yes (or practice mode) |
+
+## Your free Groq key (Labs 3 and 5)
+
+1. Go to <https://console.groq.com/keys> and sign up (the free plan is enough).
+2. Click **Create API Key** and copy it (it starts with `gsk_`).
+3. When the lab asks, paste it in the box and press **Enter**. In VS Code, the box appears at the **top of the window**.
+
+Never paste the key into the code, and never share it.
+
+## If something goes wrong
+
+Each lab ends with a **Troubleshooting** table. The most common fixes:
+
+- `ModuleNotFoundError`: run the first cell again, then **Kernel → Restart** and run from the top.
+- `NameError`: a cell was skipped. Run the cells from the top, in order.
+- A web page says the API is offline: the notebook's server stopped. Run the lab's server cells again, then refresh the page.
